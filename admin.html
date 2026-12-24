@@ -467,9 +467,11 @@ async function initUpdate() {
   let ver = VER;
   try {
     const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
-    const m = (await r.text()).match(/const DATA = (\{.*?\});/);
+    const page = await r.text();
+    const update = page.match(/const BBX_VERSION = '([^']+)'/);
+    const m = page.match(/const DATA = (\{.*?\});/);
     const p = JSON.parse(new TextDecoder().decode(await decK(JSON.parse(m[1]))));
-    if (p.ver) ver = p.ver;
+    if (update) ver = update[1]; else if (p.ver) ver = p.ver;
   } catch (e) {}
   t.value = 'Neue Version ' + ver + ' der Split-Suche.\n\nNeu: \n\nSo aktualisierst du: ' + SITE + ' öffnen, auf „Code kopieren“ tippen und den Code wie in Teil B ins Lesezeichen einsetzen.';
   const ok = $('umsgok');
