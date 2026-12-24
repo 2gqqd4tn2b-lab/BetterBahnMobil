@@ -178,7 +178,7 @@ const TOPIC = "splitsuche-99cc9301a22ba2ca";
 const UTOP = {"i": "AcL6OZl8t5ItGsMU", "c": "DipEui+Q5wd9sgWXpZadj4A5WDNx+i0GIK3H69Bk4WYIE6ssw6GdOmvFuhIZCcYQux6b"};
 const PRIV = {"i": "kRt6HoLSLcm2m/pe", "c": "0WNxRggJsI2H7qJ0Fp2asxIpIKChr1f0jXQzO3dL3FPGmpj7jajKamBYEgfma1zEHFjiE5nPGmlRQGNWMO8/mIRcr2R4qYjt9XsV/dmplCtlOsaavjAluaUJCpSJ9DDpcZQPAdODrw1IotXTtRN6zTca4hrT6+ntoI1EyFOW4ODIpgMfLVo2ANDaH7Bw5waVnkf+tMgptokd6w=="};
 const PUB = "BLMzvfM9wrgijE/OM4ypPJ/TXcRPnCVETEDF8EJEa14UyagXuYturwiEVMgpDPu97EHt5BxkGHztqAY3X7I852E=";
-const VER = "15.11.2026 (2)"; // nur Ersatz, falls index.html nicht gelesen werden kann
+const VER = "24.12.2026 (1)"; // nur Ersatz, falls index.html nicht gelesen werden kann
 const ITER = 150000;
 const enc = new TextEncoder();
 const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -467,11 +467,9 @@ async function initUpdate() {
   let ver = VER;
   try {
     const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
-    const page = await r.text();
-    const update = page.match(/const BBX_VERSION = '([^']+)'/);
-    const m = page.match(/const DATA = (\{.*?\});/);
+    const m = (await r.text()).match(/const DATA = (\{.*?\});/);
     const p = JSON.parse(new TextDecoder().decode(await decK(JSON.parse(m[1]))));
-    if (update) ver = update[1]; else if (p.ver) ver = p.ver;
+    if (p.ver) ver = p.ver;
   } catch (e) {}
   t.value = 'Neue Version ' + ver + ' der Split-Suche.\n\nNeu: \n\nSo aktualisierst du: ' + SITE + ' öffnen, auf „Code kopieren“ tippen und den Code wie in Teil B ins Lesezeichen einsetzen.';
   const ok = $('umsgok');
