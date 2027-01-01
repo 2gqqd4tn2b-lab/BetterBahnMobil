@@ -108,7 +108,7 @@ code{font-size:14px;background:var(--surface);border:1px solid var(--line);borde
 <p class="ghst" id="ghst" aria-live="polite"></p>
 
 <h2 style="margin-top:8px">Offene Anfragen</h2>
-<p class="sub">Anfragen über „Zugriff anfragen“ der letzten 12 Stunden. Ältere öffnest du, indem du in der App ntfy auf die Nachricht tippst.</p>
+<p class="sub">Anfragen über „Zugriff anfragen“ der letzten 30 Tage. Neue Anfragen meldet dir der Telegram-Bot.</p>
 <div id="reqs"></div>
 <button class="btn alt sm" type="button" id="reload">Anfragen neu laden</button>
 
@@ -144,7 +144,7 @@ code{font-size:14px;background:var(--surface);border:1px solid var(--line);borde
 
 <h2>Ersparnis der Konten</h2>
 <div id="stoff">
-<p class="sub">Zählt, wie viel jedes Konto mit der App gespart hat. Gezählt wird, wenn jemand bei einem günstigeren Angebot auf „Buchen“ tippt. Dafür braucht es einmal einen kleinen, kostenlosen Zähl-Dienst in deinem Cloudflare-Konto.</p>
+<p class="sub">Zählt, wie viel jedes Konto mit der App gespart hat. Gezählt wird, wenn jemand bei einem günstigeren Angebot auf „Buchen“ tippt. Dafür braucht es einmal einen kleinen, kostenlosen Dienst in deinem Cloudflare-Konto. Derselbe Dienst nimmt auch die Zugriffsanfragen an und betreibt den Telegram-Bot.</p>
 <ol>
 <li>Öffne <b>dash.cloudflare.com</b> → <kbd>Workers &amp; Pages</kbd> → <kbd>Create</kbd> → <kbd>Create Worker</kbd> („Hello World“). Name: <b>betterbahn-zaehler</b> → <kbd>Deploy</kbd>.</li>
 <li>Tippe auf <kbd>Edit code</kbd>, lösche alles und füge den Inhalt der Datei <b>worker.js</b> ein → <kbd>Deploy</kbd>.</li>
@@ -195,24 +195,21 @@ code{font-size:14px;background:var(--surface);border:1px solid var(--line);borde
 <div id="adm" hidden><div class="pw" id="apwnew"></div><p class="sub" style="margin-top:10px">Schreib es dir sicher auf. Es gilt, sobald die neue Liste gespeichert ist.</p></div>
 
 <h2>Update an alle schicken</h2>
-<p class="sub">Schickt allen, die Updates in der App ntfy abonniert haben, eine Push-Nachricht. Das Thema dafür steht für eingeloggte Nutzer auf der Anleitungsseite.</p>
+<p class="sub">Schickt allen, die den BetterBahn-Bot in Telegram gestartet haben, eine Nachricht. Den Link zum Bot finden eingeloggte Nutzer auf der Anleitungsseite.</p>
 <label for="umsg">Nachricht</label>
 <textarea id="umsg" style="height:150px;font-size:15px"></textarea>
-<button class="btn" type="button" id="upush">Als Push an alle senden</button>
+<button class="btn" type="button" id="upush">Per Telegram an alle senden</button>
 <button class="btn alt" type="button" id="ushare">Per Nachricht teilen</button>
 <p class="copied" id="umsgok" aria-live="polite"></p>
 
-<h2>Benachrichtigung bei Anfragen</h2>
-<p class="sub">Anfragen kommen als Push-Nachricht über die kostenlose App <b>ntfy</b>. Installiere sie, tippe auf <kbd>+</kbd> und abonniere dieses Thema:</p>
-<p><code id="topic"></code></p>
+<h2>Telegram-Bot</h2>
+<div id="tgbox"><p class="sub">Lade …</p></div>
 </div>
 </main>
 <script>
-const TOPIC = "splitsuche-99cc9301a22ba2ca";
-const UTOP = {"i": "AcL6OZl8t5ItGsMU", "c": "DipEui+Q5wd9sgWXpZadj4A5WDNx+i0GIK3H69Bk4WYIE6ssw6GdOmvFuhIZCcYQux6b"};
 const PRIV = {"i": "kRt6HoLSLcm2m/pe", "c": "0WNxRggJsI2H7qJ0Fp2asxIpIKChr1f0jXQzO3dL3FPGmpj7jajKamBYEgfma1zEHFjiE5nPGmlRQGNWMO8/mIRcr2R4qYjt9XsV/dmplCtlOsaavjAluaUJCpSJ9DDpcZQPAdODrw1IotXTtRN6zTca4hrT6+ntoI1EyFOW4ODIpgMfLVo2ANDaH7Bw5waVnkf+tMgptokd6w=="};
 const PUB = "BLMzvfM9wrgijE/OM4ypPJ/TXcRPnCVETEDF8EJEa14UyagXuYturwiEVMgpDPu97EHt5BxkGHztqAY3X7I852E=";
-const VER = "01.01.2027 (1)"; // nur Ersatz, falls index.html nicht gelesen werden kann
+const VER = "01.01.2027 (2)"; // nur Ersatz, falls index.html nicht gelesen werden kann
 const ITER = 150000;
 const enc = new TextEncoder();
 const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -232,7 +229,6 @@ const $ = id => document.getElementById(id);
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SITE = location.origin + location.pathname.replace(/admin\.html$/, '');
 let K = null, KEY = null, PK = null, GH = null, users = [], dirty = false, APW = null;
-$('topic').textContent = TOPIC;
 const ghGuess = () => { const o = location.hostname.split('.')[0]; const r = location.pathname.split('/')[1] || ''; return o + '/' + r; };
 $('ghrepo').value = ghGuess(); $('ghrn').textContent = ghGuess().split('/')[1] || 'dein Repository';
 
@@ -347,17 +343,17 @@ async function statStore() {
   if (STAT) localStorage.setItem('splitsuche-stat', JSON.stringify(await encK(enc.encode(JSON.stringify(STAT))))); else localStorage.removeItem('splitsuche-stat');
   if (GH) { if (STAT) GH.stat = STAT; else delete GH.stat; try { localStorage.setItem('splitsuche-gh', JSON.stringify(await encK(enc.encode(JSON.stringify(GH))))); await saveAdminFile(APW); } catch (e) {} }
 }
-async function statFileOk() { try { const r = await fetch('stat.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false; const j = await r.json(); return String(j.url || '').replace(/\/+$/, '') === STAT.url; } catch (e) { return false; } }
+async function statFileOk() { try { const r = await fetch('stat.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false; const j = await r.json(); return String(j.url || '').replace(/\/+$/, '') === STAT.url && String(j.bot || '') === String(STAT.bot || ''); } catch (e) { return false; } }
 async function statPublish() {
   const box = $('stfile'); box.innerHTML = '';
   if (await statFileOk()) return;
-  const body = JSON.stringify({ url: STAT.url }) + '\n';
+  const body = JSON.stringify(STAT.bot ? { url: STAT.url, bot: STAT.bot } : { url: STAT.url }) + '\n';
   if (GH) {
     try {
       const sha = await shaOf('stat.json');
       const r = await ghReq('PUT', Object.assign({ message: 'Zähl-Dienst eingetragen', content: b64u(body) }, sha ? { sha } : {}), 'stat.json');
       if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
-      box.innerHTML = '<p class="sub" style="color:var(--ok)">Adresse des Zähl-Dienstes auf GitHub gespeichert (stat.json). In ein bis zwei Minuten ist sie online.</p>';
+      box.innerHTML = '<p class="sub" style="color:var(--ok)">Einstellungen für die App auf GitHub gespeichert (stat.json). In ein bis zwei Minuten sind sie online.</p>';
       return;
     } catch (e) { box.innerHTML = '<p class="sub" style="color:var(--bad)">stat.json konnte nicht gespeichert werden: ' + escH(ghHint(e)) + '</p>'; }
   }
@@ -402,15 +398,55 @@ $('stcon').onclick = async () => {
     const r = await fetch(url + '/stats', { headers: { Authorization: 'Bearer ' + STTOK }, cache: 'no-store' });
     if (r.status === 401) e.textContent = 'Der Zähl-Dienst antwortet, aber der Schlüssel passt nicht. Prüf das Secret TOKEN (Schritt 5) und tippe danach noch einmal auf Verbinden.';
     else if (!r.ok) e.textContent = 'Der Zähl-Dienst antwortet mit Fehler ' + r.status + '. Prüf die KV-Bindung STATS (Schritt 4).';
-    else { STAT = { url, token: STTOK }; await statStore(); try { localStorage.removeItem('splitsuche-sttok'); } catch (e) {} await statShow(); }
+    else { STAT = { url, token: STTOK }; await statStore(); try { localStorage.removeItem('splitsuche-sttok'); } catch (e) {} await statShow(); tgShow(); loadReqs(); }
   } catch (err) { e.textContent = 'Unter dieser Adresse antwortet kein Zähl-Dienst. Prüf die Adresse und ob der Code aus worker.js gespeichert ist (Schritt 2).'; }
   b.disabled = false; b.textContent = 'Verbinden';
 };
 $('streload').onclick = () => statShow();
 $('stdis').onclick = async () => {
   if (!confirm('Verbindung zum Zähl-Dienst in der Verwaltung trennen? Die gezählten Daten bleiben im Worker erhalten.')) return;
-  STAT = null; await statStore(); statShow();
+  STAT = null; await statStore(); statShow(); tgShow();
 };
+
+// ---- Telegram ----
+async function tgCall(path, method) {
+  const r = await fetch(STAT.url + path, { method: method || 'GET', headers: { Authorization: 'Bearer ' + STAT.token }, cache: 'no-store' });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || ('Fehler ' + r.status)); throw e; } return j;
+}
+async function tgShow(msg) {
+  const box = $('tgbox');
+  if (!STAT) { box.innerHTML = '<p class="sub">Richte zuerst oben bei „Ersparnis der Konten“ den Cloudflare-Dienst ein. Danach kommt hier der Telegram-Bot dazu.</p>'; return; }
+  box.innerHTML = '<p class="sub">Lade …</p>';
+  let st;
+  try { st = await tgCall('/tg/status'); } catch (e) { box.innerHTML = '<p class="err">Der Cloudflare-Dienst ist nicht erreichbar.</p>'; return; }
+  const note = msg ? `<p class="err">${escH(msg)}</p>` : '';
+  if (!st.tg || !st.bot) {
+    box.innerHTML = `<p class="sub">Über den Bot bekommst du neue Zugriffsanfragen aufs Handy, und deine Nutzer bekommen Update-Nachrichten.</p>
+<ol>
+<li>Öffne in Telegram den Chat mit <b>@BotFather</b> (blauer Haken) und schreib <kbd>/newbot</kbd>.</li>
+<li>Name: <b>BetterBahn</b>. Benutzername: etwas Freies, das auf <b>bot</b> endet, z. B. <b>betterbahn_ruben_bot</b>.</li>
+<li>BotFather schickt dir einen Token (sieht aus wie <b>123456789:AA…</b>). Kopiere ihn.</li>
+<li>In Cloudflare beim Worker: <kbd>Settings</kbd> → <kbd>Variables and Secrets</kbd> → <kbd>Add</kbd>: Type <b>Secret</b>, Name <b>TG_TOKEN</b>, Wert ist der Token → <kbd>Deploy</kbd>.</li>
+<li>Tippe hier auf <kbd>Bot verbinden</kbd>.</li>
+</ol>${note}<button class="btn" type="button" id="tgset">Bot verbinden</button>`;
+  } else {
+    const link = 'https://t.me/' + st.bot + '?start=' + st.code;
+    box.innerHTML = `<p>Verbunden mit <b>@${escH(st.bot)}</b>.</p>
+${st.admin ? '<p class="sub" style="color:var(--ok)">Neue Zugriffsanfragen kommen bei dir in Telegram an.</p>' : `<div class="pend" style="margin:10px 0"><p style="margin:0 0 8px"><b>Noch ein Schritt:</b> Melde dich beim Bot als Admin an, damit Anfragen bei dir ankommen. Tippe auf den Knopf, in Telegram auf <kbd>Starten</kbd>, und danach hier auf <kbd>Aktualisieren</kbd>.</p><a class="btn" href="${escH(link)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Bei Telegram als Admin anmelden</a><p class="sub" style="margin:8px 0 0">Diesen Knopf nicht weitergeben, er macht den Empfänger zum Admin.</p></div>`}
+<p class="sub">${st.subs === 1 ? '1 Person bekommt' : st.subs + ' Personen bekommen'} Update-Nachrichten.</p>${note}
+<button class="btn alt sm" type="button" id="tgre">Aktualisieren</button> <button class="btn alt sm" type="button" id="tgset">Neu verbinden</button>`;
+    if (STAT.bot !== st.bot) { STAT.bot = st.bot; await statStore(); statPublish(); }
+    $('tgre').onclick = () => tgShow();
+  }
+  $('tgset').onclick = async () => {
+    const b = $('tgset'); b.disabled = true; b.textContent = 'Verbinde …';
+    try {
+      const j = await tgCall('/tg/setup', 'POST');
+      if (!j.tg) { tgShow('Im Worker fehlt noch das Secret TG_TOKEN (Schritt 4). Nach dem Eintragen auf Deploy tippen und hier noch einmal verbinden.'); return; }
+      tgShow();
+    } catch (e) { tgShow(e.message); }
+  };
+}
 
 // ---- people ----
 function render() {
@@ -476,23 +512,20 @@ async function loadReqs() {
   const box = $('reqs'); box.innerHTML = '<p class="sub">Lade Anfragen …</p>';
   const out = [], blobs = [];
   const hm = location.hash.match(/req=([^&]+)/); if (hm) blobs.push({ blob: decodeURIComponent(hm[1]), t: Date.now() / 1000 });
-  let netErr = false;
-  try {
-    const r = await fetch('https://ntfy.sh/' + TOPIC + '/json?poll=1&since=all', { cache: 'no-store' });
-    (await r.text()).split('\n').filter(Boolean).forEach(l => {
-      try {
-        const m = JSON.parse(l); if (m.event !== 'message') return;
-        const cm = (m.click || '').match(/#req=([^&]+)/);
-        if (cm) blobs.push({ blob: decodeURIComponent(cm[1]), t: m.time });
-        else if (/^Name: /.test(m.message || '')) { const g = k => ((m.message.match(new RegExp('^' + k + ': (.*)$', 'm')) || [])[1] || ''); out.push({ id: 'p' + m.id, t: m.time, name: g('Name'), contact: g('Kontakt'), msg: g('Nachricht') }); }
-      } catch (e) {}
-    });
-  } catch (e) { netErr = true; }
+  let netErr = false, noSvc = !STAT;
+  if (STAT) {
+    try {
+      const r = await fetch(STAT.url + '/reqs', { headers: { Authorization: 'Bearer ' + STAT.token }, cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      (await r.json()).forEach(x => blobs.push({ blob: x.b, t: x.t / 1000 }));
+    } catch (e) { netErr = true; }
+  }
   for (const b of blobs) { try { const d = await decReq(b.blob); out.push({ id: b.blob.slice(-24), t: b.t, name: d.n, contact: d.c, msg: d.m || '' }); } catch (e) {} }
   const seen = new Set();
   const list = out.filter(x => !handled.includes(x.id) && !seen.has(x.id) && seen.add(x.id)).sort((a, b) => b.t - a.t);
   box.innerHTML = '';
   if (netErr) box.innerHTML = '<p class="err">Anfragen konnten nicht geladen werden. Prüf deine Internetverbindung.</p>';
+  else if (noSvc && !list.length) box.innerHTML = '<p class="sub">Anfragen kommen an, sobald unten bei „Ersparnis der Konten“ der Cloudflare-Dienst eingerichtet ist.</p>';
   else if (!list.length) box.innerHTML = '<p class="sub">Keine offenen Anfragen.</p>';
   openReqs = [];
   list.forEach(q => {
@@ -534,7 +567,7 @@ $('unlock').addEventListener('submit', async ev => {
         } catch (err) { status('GitHub-Verbindung gestört: ' + ghHint(err), true); }
       }
       const mig = await prepUsers();
-      showGH(); render(); initUpdate(); loadReqs(); statLoad().then(statShow);
+      await statLoad(); showGH(); render(); initUpdate(); loadReqs(); statShow(); tgShow();
       if (mig) { if (GH) { status('Namen werden jetzt verschlüsselt gespeichert …'); } changed(); }
     }
   } catch (err) { e.textContent = 'users.json konnte nicht geladen werden.'; }
@@ -573,7 +606,6 @@ $('copyu').addEventListener('click', async () => {
   catch (e) { const t = $('uraw'); t.closest('details').open = true; t.select(); m.textContent = 'Kopiere die Liste unten von Hand.'; }
 });
 async function initUpdate() {
-  const utopic = new TextDecoder().decode(await decK(UTOP));
   const t = $('umsg');
   let ver = VER;
   try {
@@ -585,9 +617,14 @@ async function initUpdate() {
   t.value = 'Neue Version ' + ver + ' der Split-Suche.\n\nNeu: \n\nSo aktualisierst du: ' + SITE + ' öffnen, auf „Code kopieren“ tippen und den Code wie in Teil B ins Lesezeichen einsetzen.';
   const ok = $('umsgok');
   $('upush').onclick = async () => {
-    if (!confirm('Push-Nachricht an alle Abonnenten senden?')) return;
-    try { const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: utopic, title: 'Update Split-Suche', message: t.value, tags: ['ticket'], click: SITE }) }); if (!r.ok) throw 0; ok.style.color = ''; ok.textContent = 'Gesendet.'; }
-    catch (e) { ok.style.color = 'var(--bad)'; ok.textContent = 'Senden hat nicht geklappt. Prüf deine Internetverbindung.'; }
+    if (!STAT) { ok.style.color = 'var(--bad)'; ok.textContent = 'Richte zuerst den Cloudflare-Dienst und den Telegram-Bot ein.'; return; }
+    if (!confirm('Nachricht per Telegram an alle senden, die den Bot gestartet haben?')) return;
+    ok.style.color = ''; ok.textContent = 'Sende …';
+    try {
+      const r = await fetch(STAT.url + '/broadcast', { method: 'POST', headers: { Authorization: 'Bearer ' + STAT.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t.value }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+      ok.textContent = j.sent === 1 ? 'An 1 Person gesendet.' : 'An ' + j.sent + ' Personen gesendet.';
+    } catch (e) { ok.style.color = 'var(--bad)'; ok.textContent = 'Senden hat nicht geklappt: ' + (e.message || 'keine Verbindung') + '.'; }
   };
   $('ushare').onclick = async () => {
     try { if (navigator.share) { await navigator.share({ text: t.value }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
