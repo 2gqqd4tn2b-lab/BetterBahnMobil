@@ -66,6 +66,15 @@ input[type=password],input[type=text]{display:block;width:100%;font:inherit;font
 .people summary::after{content:"›";font-size:22px;color:var(--muted);transition:transform .15s}
 .people details[open] summary::after{transform:rotate(90deg)}
 .people .info{padding:0 0 14px;font-size:15px}
+.stt{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.stt div{flex:1 1 140px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stt b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stt span{font-size:14px;color:var(--muted)}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.hist li::before{content:none}
+.tok{font-family:ui-monospace,Menlo,monospace;font-size:15px;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
 .people .info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 6px}
 .people .info dt{color:var(--muted)}
 .people .info dd{margin:0;word-break:break-word}
@@ -133,6 +142,31 @@ code{font-size:14px;background:var(--surface);border:1px solid var(--line);borde
 </div>
 </div>
 
+<h2>Ersparnis der Konten</h2>
+<div id="stoff">
+<p class="sub">Zählt, wie viel jedes Konto mit der App gespart hat. Gezählt wird, wenn jemand bei einem günstigeren Angebot auf „Buchen“ tippt. Dafür braucht es einmal einen kleinen, kostenlosen Zähl-Dienst in deinem Cloudflare-Konto.</p>
+<ol>
+<li>Öffne <b>dash.cloudflare.com</b> → <kbd>Workers &amp; Pages</kbd> → <kbd>Create</kbd> → <kbd>Create Worker</kbd> („Hello World“). Name: <b>betterbahn-zaehler</b> → <kbd>Deploy</kbd>.</li>
+<li>Tippe auf <kbd>Edit code</kbd>, lösche alles und füge den Inhalt der Datei <b>worker.js</b> ein → <kbd>Deploy</kbd>.</li>
+<li>Links unter <kbd>Storage &amp; Databases</kbd> → <kbd>KV</kbd> → <kbd>Create</kbd>, Name <b>betterbahn-stats</b>.</li>
+<li>Zurück beim Worker: <kbd>Settings</kbd> → <kbd>Bindings</kbd> → <kbd>Add</kbd> → <kbd>KV namespace</kbd>. Variable name <b>STATS</b>, Namespace <b>betterbahn-stats</b> → <kbd>Deploy</kbd>.</li>
+<li>Ebenfalls unter <kbd>Settings</kbd> → <kbd>Variables and Secrets</kbd> → <kbd>Add</kbd>: Type <b>Secret</b>, Name <b>TOKEN</b>, Wert ist dieser Statistik-Schlüssel → <kbd>Deploy</kbd>.<div class="tok" id="sttok"></div><button class="btn alt sm" type="button" id="sttokcp">Schlüssel kopieren</button></li>
+<li>Kopiere oben beim Worker die Adresse (endet auf <b>.workers.dev</b>) und füge sie hier ein.</li>
+</ol>
+<label for="sturl">Adresse des Zähl-Dienstes</label>
+<input type="url" id="sturl" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://betterbahn-zaehler.….workers.dev">
+<button class="btn" type="button" id="stcon">Verbinden</button>
+<p class="err" id="sterr" aria-live="polite"></p>
+</div>
+<div id="ston" hidden>
+<div class="stt"><div><b id="sttotal">–</b><span>zusammen gespart</span></div><div><b id="stcount">–</b><span>Buchungen mit Ersparnis</span></div></div>
+<ul class="people" id="stlist"></ul>
+<p class="sub" id="stinfo" style="margin-top:10px"></p>
+<div id="stfile"></div>
+<button class="btn alt sm" type="button" id="streload">Aktualisieren</button>
+<button class="btn alt sm" type="button" id="stdis">Verbindung trennen</button>
+</div>
+
 <h2>Automatisch auf GitHub speichern</h2>
 <div id="ghoff">
 <p class="sub">Einmal einrichten, danach speichert diese Seite neue und entfernte Zugänge selbst. Du brauchst dafür einen Zugangsschlüssel (Token) von GitHub, der nur dieses eine Repository ändern darf.</p>
@@ -178,7 +212,7 @@ const TOPIC = "splitsuche-99cc9301a22ba2ca";
 const UTOP = {"i": "AcL6OZl8t5ItGsMU", "c": "DipEui+Q5wd9sgWXpZadj4A5WDNx+i0GIK3H69Bk4WYIE6ssw6GdOmvFuhIZCcYQux6b"};
 const PRIV = {"i": "kRt6HoLSLcm2m/pe", "c": "0WNxRggJsI2H7qJ0Fp2asxIpIKChr1f0jXQzO3dL3FPGmpj7jajKamBYEgfma1zEHFjiE5nPGmlRQGNWMO8/mIRcr2R4qYjt9XsV/dmplCtlOsaavjAluaUJCpSJ9DDpcZQPAdODrw1IotXTtRN6zTca4hrT6+ntoI1EyFOW4ODIpgMfLVo2ANDaH7Bw5waVnkf+tMgptokd6w=="};
 const PUB = "BLMzvfM9wrgijE/OM4ypPJ/TXcRPnCVETEDF8EJEa14UyagXuYturwiEVMgpDPu97EHt5BxkGHztqAY3X7I852E=";
-const VER = "24.12.2026 (1)"; // nur Ersatz, falls index.html nicht gelesen werden kann
+const VER = "01.01.2027 (1)"; // nur Ersatz, falls index.html nicht gelesen werden kann
 const ITER = 150000;
 const enc = new TextEncoder();
 const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -300,6 +334,83 @@ $('ghdis').onclick = async () => {
   localStorage.removeItem('splitsuche-gh'); GH = null; showGH(); render(); status('Verbindung getrennt.');
 };
 $('savegh').onclick = () => changed();
+
+// ---- Ersparnis ----
+let STAT = null, STTOK = null;
+const euroF = c => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const sidOf = async h => { const d = await crypto.subtle.digest('SHA-256', enc.encode('bbstat|' + h)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12); };
+async function statLoad() {
+  try { const g = localStorage.getItem('splitsuche-stat'); if (g) STAT = JSON.parse(new TextDecoder().decode(await decK(JSON.parse(g)))); } catch (e) { STAT = null; }
+  if (!STAT && GH && GH.stat) STAT = GH.stat;
+}
+async function statStore() {
+  if (STAT) localStorage.setItem('splitsuche-stat', JSON.stringify(await encK(enc.encode(JSON.stringify(STAT))))); else localStorage.removeItem('splitsuche-stat');
+  if (GH) { if (STAT) GH.stat = STAT; else delete GH.stat; try { localStorage.setItem('splitsuche-gh', JSON.stringify(await encK(enc.encode(JSON.stringify(GH))))); await saveAdminFile(APW); } catch (e) {} }
+}
+async function statFileOk() { try { const r = await fetch('stat.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false; const j = await r.json(); return String(j.url || '').replace(/\/+$/, '') === STAT.url; } catch (e) { return false; } }
+async function statPublish() {
+  const box = $('stfile'); box.innerHTML = '';
+  if (await statFileOk()) return;
+  const body = JSON.stringify({ url: STAT.url }) + '\n';
+  if (GH) {
+    try {
+      const sha = await shaOf('stat.json');
+      const r = await ghReq('PUT', Object.assign({ message: 'Zähl-Dienst eingetragen', content: b64u(body) }, sha ? { sha } : {}), 'stat.json');
+      if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+      box.innerHTML = '<p class="sub" style="color:var(--ok)">Adresse des Zähl-Dienstes auf GitHub gespeichert (stat.json). In ein bis zwei Minuten ist sie online.</p>';
+      return;
+    } catch (e) { box.innerHTML = '<p class="sub" style="color:var(--bad)">stat.json konnte nicht gespeichert werden: ' + escH(ghHint(e)) + '</p>'; }
+  }
+  box.innerHTML += `<div class="pend" style="margin:10px 0"><p style="margin:0 0 6px"><b>Noch ein Schritt, damit die App mitzählt:</b></p><ol><li>Öffne auf GitHub dein Repository → <kbd>Add file</kbd> → <kbd>Create new file</kbd>.</li><li>Dateiname: <b>stat.json</b></li><li>Inhalt: <div class="tok">${escH(body.trim())}</div></li><li><kbd>Commit changes</kbd>.</li></ol></div>`;
+}
+async function statShow() {
+  $('stoff').hidden = !!STAT; $('ston').hidden = !STAT;
+  if (!STAT) { if (!STTOK) { try { const t = localStorage.getItem('splitsuche-sttok'); if (t) STTOK = new TextDecoder().decode(await decK(JSON.parse(t))); } catch (e) { STTOK = null; } } if (!STTOK) { const b = crypto.getRandomValues(new Uint8Array(16)); STTOK = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('splitsuche-sttok', JSON.stringify(await encK(enc.encode(STTOK)))); } catch (e) {} } $('sttok').textContent = STTOK; return; }
+  const ul = $('stlist'); ul.innerHTML = '<li>Lade …</li>'; $('stinfo').textContent = '';
+  let data;
+  try {
+    const r = await fetch(STAT.url + '/stats', { headers: { Authorization: 'Bearer ' + STAT.token }, cache: 'no-store' });
+    if (r.status === 401) throw new Error('Der Statistik-Schlüssel passt nicht zum Secret TOKEN im Worker.');
+    if (!r.ok) throw new Error('Der Zähl-Dienst antwortet mit Fehler ' + r.status + '. Prüf die KV-Bindung STATS.');
+    data = await r.json();
+  } catch (e) { ul.innerHTML = ''; $('stinfo').textContent = e.message.startsWith('Der ') ? e.message : 'Der Zähl-Dienst ist nicht erreichbar.'; $('stinfo').style.color = 'var(--bad)'; return; }
+  $('stinfo').style.color = '';
+  const names = {};
+  for (const u of users) { if (u.h) names[await sidOf(u.h)] = isAdmin(u) ? 'Du (Admin)' : nameOf(u); }
+  const rows = Object.entries(data).map(([sid, v]) => ({ sid, v, name: names[sid] || 'Entferntes Konto' })).sort((a, b) => b.v.sum - a.v.sum);
+  for (const sid of Object.keys(names)) if (!data[sid]) rows.push({ sid, v: { sum: 0, n: 0, list: [] }, name: names[sid] });
+  const total = rows.reduce((a, r) => a + r.v.sum, 0), count = rows.reduce((a, r) => a + r.v.n, 0);
+  $('sttotal').textContent = euroF(total); $('stcount').textContent = String(count);
+  ul.innerHTML = '';
+  const dt = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  rows.forEach(({ v, name }) => {
+    const li = document.createElement('li'); li.className = 'pp';
+    const hist = (v.list || []).map(x => `<li><span>${dt(x.t)} · ${escH(x.r || 'Fahrt')}</span><span class="amt">${euroF(x.s)}</span></li>`).join('');
+    li.innerHTML = `<details><summary><span>${escH(name)}${v.n ? ` <span class="sub" style="font-size:14px">· ${v.n}× gebucht</span>` : ''}</span><span class="amt" style="margin-left:auto">${euroF(v.sum)}</span></summary><div class="info">${v.n ? `<p class="sub" style="margin:0 0 6px">Zuletzt am ${dt(v.last)}. Die letzten Buchungen:</p><ul class="hist">${hist}</ul>` : '<p class="sub" style="margin:0">Noch keine Buchung mit Ersparnis gezählt.</p>'}</div></details>`;
+    ul.appendChild(li);
+  });
+  $('stinfo').textContent = 'Gezählt wird die Ersparnis gegenüber dem Einzelticket, wenn jemand auf „Buchen“ tippt. Ob am Ende wirklich gekauft wurde, sieht der Zähl-Dienst nicht. Zählen kann nur, wer das Lesezeichen nach dem Update neu kopiert hat.';
+  statPublish();
+}
+$('sttokcp').onclick = async () => { try { await navigator.clipboard.writeText(STTOK); $('sttokcp').textContent = 'Kopiert ✓'; } catch (e) { prompt('Zum Kopieren:', STTOK); } };
+$('stcon').onclick = async () => {
+  const e = $('sterr'); e.textContent = '';
+  const url = $('sturl').value.trim().replace(/\/+$/, '');
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) { e.textContent = 'Bitte die Adresse so eintragen: https://….workers.dev'; return; }
+  const b = $('stcon'); b.disabled = true; b.textContent = 'Prüfe …';
+  try {
+    const r = await fetch(url + '/stats', { headers: { Authorization: 'Bearer ' + STTOK }, cache: 'no-store' });
+    if (r.status === 401) e.textContent = 'Der Zähl-Dienst antwortet, aber der Schlüssel passt nicht. Prüf das Secret TOKEN (Schritt 5) und tippe danach noch einmal auf Verbinden.';
+    else if (!r.ok) e.textContent = 'Der Zähl-Dienst antwortet mit Fehler ' + r.status + '. Prüf die KV-Bindung STATS (Schritt 4).';
+    else { STAT = { url, token: STTOK }; await statStore(); try { localStorage.removeItem('splitsuche-sttok'); } catch (e) {} await statShow(); }
+  } catch (err) { e.textContent = 'Unter dieser Adresse antwortet kein Zähl-Dienst. Prüf die Adresse und ob der Code aus worker.js gespeichert ist (Schritt 2).'; }
+  b.disabled = false; b.textContent = 'Verbinden';
+};
+$('streload').onclick = () => statShow();
+$('stdis').onclick = async () => {
+  if (!confirm('Verbindung zum Zähl-Dienst in der Verwaltung trennen? Die gezählten Daten bleiben im Worker erhalten.')) return;
+  STAT = null; await statStore(); statShow();
+};
 
 // ---- people ----
 function render() {
@@ -423,7 +534,7 @@ $('unlock').addEventListener('submit', async ev => {
         } catch (err) { status('GitHub-Verbindung gestört: ' + ghHint(err), true); }
       }
       const mig = await prepUsers();
-      showGH(); render(); initUpdate(); loadReqs();
+      showGH(); render(); initUpdate(); loadReqs(); statLoad().then(statShow);
       if (mig) { if (GH) { status('Namen werden jetzt verschlüsselt gespeichert …'); } changed(); }
     }
   } catch (err) { e.textContent = 'users.json konnte nicht geladen werden.'; }
